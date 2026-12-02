@@ -239,6 +239,7 @@ input[type="checkbox"] {
 }
 .banner-tags {
   display: flex;
+  flex-wrap: wrap;
   gap: 22px;
   margin-top: 21px;
   font-size: 11px;
@@ -1172,11 +1173,11 @@ tbody small {
   background: var(--surface);
 }
 .schedule {
-  min-width: 700px;
+  min-width: 850px;
 }
 .schedule-heading {
   display: grid;
-  grid-template-columns: 58px repeat(4, minmax(0, 1fr));
+  grid-template-columns: 58px repeat(var(--trip-days), minmax(0, 1fr));
   background: var(--green-soft);
   position: sticky;
   top: 0;
@@ -1206,10 +1207,10 @@ tbody small {
 }
 .schedule-body {
   display: grid;
-  grid-template-columns: 58px repeat(4, minmax(0, 1fr));
+  grid-template-columns: 58px repeat(var(--trip-days), minmax(0, 1fr));
 }
 .hour-labels {
-  height: 1444px;
+  height: 1824px;
   position: relative;
 }
 .hour-labels span {
@@ -1221,7 +1222,7 @@ tbody small {
 }
 .schedule-day {
   position: relative;
-  height: 1444px;
+  height: 1824px;
   border-left: 1px solid var(--line);
   background-image: repeating-linear-gradient(
     to bottom,
@@ -1795,7 +1796,7 @@ footer p {
   }
   .route-days {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 7px;
   }
   .route-days::before {

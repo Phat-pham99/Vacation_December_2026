@@ -5,7 +5,7 @@ import {
   useRef,
   useState,
 } from "react";
-import type { ChangeEvent, ReactNode } from "react";
+import type { ChangeEvent, CSSProperties, ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { format, getDay, getDaysInMonth } from "date-fns";
 import { enUS, vi } from "date-fns/locale";
@@ -30,7 +30,6 @@ import {
   MapPin,
   Moon,
   Mountain,
-  Plane,
   RotateCcw,
   Route,
   Search,
@@ -45,6 +44,8 @@ import type { LucideIcon } from "lucide-react";
 import {
   budget,
   budgetCsv,
+  budgetNote,
+  budgetTarget,
   calculateBudget,
   categories,
   categoryNames,
@@ -53,6 +54,7 @@ import {
   days,
   dayTitles,
   getActivities,
+  getCalendarEvents,
   homestayUrl,
   initialState,
   money,
@@ -76,7 +78,7 @@ import landscape from "./dalat-lake.jpg";
 import { catPhotos } from "./assets/cats/photos";
 
 const icons: Record<Category, LucideIcon> = {
-  travel: Plane,
+  travel: Bus,
   food: Coffee,
   explore: Mountain,
   rest: BedDouble,
@@ -101,7 +103,7 @@ const weekday = (day: number, lang: Lang) =>
     locale: lang === "vi" ? vi : enUS,
   });
 const timeLabel = (activity: Activity) =>
-  `${activity.start}–${activity.end}${activity.endDay === 21 ? " · 21/12" : ""}`;
+  `${activity.start}–${activity.end}${activity.endDay && activity.endDay !== activity.day ? ` · ${activity.endDay}/12 (+1)` : ""}`;
 const mapUrl = (place: string) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`;
 const toggleId = (list: string[], id: string) =>
@@ -217,8 +219,8 @@ export default function App() {
   const [boot] = useState(loadState);
   const [state, setState] = useState<PlannerState>(boot.state);
   const [tab, setTab] = useState<Tab>("itinerary");
-  const [selectedDay, setSelectedDay] = useState<TripDay>(17);
-  const [selectedDate, setSelectedDate] = useState(17);
+  const [selectedDay, setSelectedDay] = useState<TripDay>(16);
+  const [selectedDate, setSelectedDate] = useState(16);
   const [view, setView] = useState<"timeline" | "table">("timeline");
   const [calendarView, setCalendarView] = useState<"month" | "hours">("month");
   const [query, setQuery] = useState("");
@@ -243,13 +245,13 @@ export default function App() {
   const lang = state.lang;
   const say = (viText: string, enText: string) =>
     lang === "vi" ? viText : enText;
-  const activities = getActivities(state.returnMode);
+  const activities = getActivities();
   const selectedActivity = activities.find(
     (activity) => activity.id === detail,
   );
   const totals = calculateBudget(state);
   const remaining = countdown(now);
-  const progress = tripProgress(now, state.returnMode);
+  const progress = tripProgress(now);
   const dayActivities = activities.filter(
     (activity) => activity.day === selectedDay,
   );
@@ -274,7 +276,7 @@ export default function App() {
     }
     document.documentElement.dataset.theme = state.theme;
     document.documentElement.lang = state.lang;
-    document.title = `Đà Lạt 17–20.12.2026 · ${state.lang === "vi" ? "Tui & Xuyên" : "Me & Xuyên"}`;
+    document.title = `Đà Lạt 16–20.12.2026 · ${state.lang === "vi" ? "Tui & Xuyên" : "Me & Xuyên"}`;
   }, [state]);
   useEffect(() => {
     const interval = setInterval(() => setNow(new Date()), 30000);
@@ -360,7 +362,7 @@ export default function App() {
           <strong>{activity.start}</strong>
           <span>
             {activity.end}
-            {activity.endDay === 21 && " (+1)"}
+            {activity.endDay && activity.endDay !== activity.day && ` · ${activity.endDay}/12`}
           </span>
         </div>
         <div className="activity-marker">
@@ -399,42 +401,12 @@ export default function App() {
     );
   }
 
-  function renderReturnOptions() {
-    return (
-      <div className="return-options">
-        <span>
-          <Bus size={16} />
-          {say("Xe về 20/12", "Return · 20 Dec")}
-        </span>
-        <div className="segmented">
-          <button
-            aria-pressed={state.returnMode === "afternoon"}
-            onClick={() => update("returnMode", "afternoon")}
-          >
-            {say("Chiều", "Afternoon")} 15:30
-          </button>
-          <button
-            aria-pressed={state.returnMode === "night"}
-            onClick={() => update("returnMode", "night")}
-          >
-            {say("Đêm", "Night")} 22:30
-          </button>
-        </div>
-        {state.returnMode === "night" && (
-          <small>
-            {say("Đến dự kiến 06:00 · 21/12", "Est. arrival 06:00 · 21 Dec")}
-          </small>
-        )}
-      </div>
-    );
-  }
-
   function renderServicesTable() {
     return (
       <section className="service-section">
         <div className="section-heading">
-          <h2>{say("Ba món cần chốt trước", "Three things to book")}</h2>
-          <span className="badge">{state.booked.length}/3</span>
+          <h2>{say("Những việc cần chốt trước", "Bookings to confirm")}</h2>
+          <span className="badge">{state.booked.length}/{services.length}</span>
         </div>
         <div className="table-scroll">
           <table>
@@ -475,10 +447,10 @@ export default function App() {
                       target="_blank"
                       rel="noreferrer"
                       title={say(
-                        "Mở trang chính thức",
-                        "Open official website",
+                        "Mở nguồn / địa điểm",
+                        "Open source / location",
                       )}
-                      aria-label={`${service.name} · ${say("Trang chính thức", "Official website")}`}
+                      aria-label={`${service.name} · ${say("Nguồn / địa điểm", "Source / location")}`}
                     >
                       <ExternalLink size={17} />
                     </a>
@@ -491,8 +463,8 @@ export default function App() {
         <p className="fineprint">
           <CircleHelp size={14} />
           {say(
-            "Giá, giờ, view phòng và lịch Festival Hoa chưa xác nhận. Trạng thái đặt do bạn tự đánh dấu.",
-            "Prices, times, room views and Flower Festival dates are unconfirmed. Booking status is marked by you.",
+            "Giá, giờ xe, phụ thu giữ phòng đến 23:00 và đúng cơ sở Thùy Dương cần xác nhận. Trạng thái đặt do bạn tự đánh dấu.",
+            "Confirm prices, bus times, the 23:00 room-use surcharge and the correct Thùy Dương property. Booking status is marked by you.",
           )}
         </p>
       </section>
@@ -508,9 +480,7 @@ export default function App() {
       },
       (_, index) => index - offset + 1,
     );
-    const dayEvents = activities.filter(
-      (activity) => activity.day === selectedDate,
-    );
+    const dayEvents = getCalendarEvents(selectedDate);
     const dueTasks = checklist.filter((item) => item.due === selectedDate);
     const weekdays =
       lang === "vi"
@@ -536,7 +506,7 @@ export default function App() {
               onClick={() => setCalendarView("hours")}
             >
               <Clock3 size={16} />
-              {say("4 ngày", "4 days")}
+              {say("16–20/12", "16–20 Dec")}
             </button>
           </div>
         </div>
@@ -563,12 +533,11 @@ export default function App() {
                       <strong>{date}</strong>
                       {days.includes(date as TripDay) ? (
                         <>
-                          <span className="cell-label">Đà Lạt</span>
+                          <span className="cell-label">{date === 16 ? say("Khởi hành", "Depart") : date === 20 ? say("Về nhà", "Home") : "Đà Lạt"}</span>
                           <div className="event-dots">
-                            {activities
-                              .filter((activity) => activity.day === date)
+                            {getCalendarEvents(date)
                               .slice(0, 5)
-                              .map((activity) => (
+                              .map(({ activity }) => (
                                 <i
                                   key={activity.id}
                                   className={activity.category}
@@ -580,11 +549,6 @@ export default function App() {
                         <span className="cell-label task-label">
                           <ListChecks size={12} />
                           {say("Chuẩn bị", "Prepare")}
-                        </span>
-                      ) : date === 21 && state.returnMode === "night" ? (
-                        <span className="cell-label">
-                          <Bus size={12} />
-                          06:00
                         </span>
                       ) : null}
                     </button>
@@ -606,7 +570,7 @@ export default function App() {
             <aside className="calendar-agenda">
               <span className="eyebrow">{weekday(selectedDate, lang)}</span>
               <h3>{selectedDate}.12.2026</h3>
-              {dayEvents.map((activity) => (
+              {dayEvents.map(({ activity, start, end, continuation }) => (
                 <button
                   className="agenda-item"
                   key={activity.id}
@@ -614,7 +578,7 @@ export default function App() {
                 >
                   <span className={`agenda-dot ${activity.category}`} />
                   <div>
-                    <small>{timeLabel(activity)}</small>
+                    <small>{continuation ? `${start}–${end} · ${say("tiếp từ đêm trước", "continued from last night")}` : timeLabel(activity)}</small>
                     <strong>{tr(activity.title, lang)}</strong>
                   </div>
                   <ChevronRight size={16} />
@@ -630,18 +594,8 @@ export default function App() {
                   <span>{tr(task.title, lang)}</span>
                 </label>
               ))}
-              {selectedDate === 21 && state.returnMode === "night" && (
-                <p className="arrival-note">
-                  <Bus size={18} />
-                  {say(
-                    "06:00 · Đến TP.HCM dự kiến. Bến đến cần xác nhận.",
-                    "06:00 · Estimated HCMC arrival. Confirm arrival station.",
-                  )}
-                </p>
-              )}
               {!dayEvents.length &&
-                !dueTasks.length &&
-                !(selectedDate === 21 && state.returnMode === "night") && (
+                !dueTasks.length && (
                   <CatMeme
                     orange
                     photo={5}
@@ -657,7 +611,7 @@ export default function App() {
         ) : (
           <>
             <div className="schedule-scroll">
-              <div className="schedule">
+              <div className="schedule" style={{ "--trip-days": days.length } as CSSProperties}>
                 <div className="schedule-heading">
                   <span>UTC+7</span>
                   {days.map((day) => (
@@ -675,31 +629,28 @@ export default function App() {
                 </div>
                 <div className="schedule-body">
                   <div className="hour-labels">
-                    {Array.from({ length: 20 }, (_, index) => (
+                    {Array.from({ length: 24 }, (_, index) => (
                       <span key={index}>
-                        {String(index + 5).padStart(2, "0")}:00
+                        {String(index).padStart(2, "0")}:00
                       </span>
                     ))}
                   </div>
                   {days.map((day) => (
                     <div className="schedule-day" key={day}>
-                      {activities
-                        .filter((activity) => activity.day === day)
-                        .map((activity) => {
+                      {getCalendarEvents(day)
+                        .map(({ activity, start, end, continuation }) => {
                           const startMinutes =
-                            Number(activity.start.slice(0, 2)) * 60 +
-                            Number(activity.start.slice(3));
+                            Number(start.slice(0, 2)) * 60 +
+                            Number(start.slice(3));
                           const endMinutes =
-                            activity.endDay === 21
-                              ? 1440
-                              : Number(activity.end.slice(0, 2)) * 60 +
-                                Number(activity.end.slice(3));
+                            Number(end.slice(0, 2)) * 60 +
+                            Number(end.slice(3));
                           return (
                             <button
                               key={activity.id}
                               className={`schedule-event ${activity.category} ${endMinutes - startMinutes < 60 ? "compact" : ""} ${activity.optional ? "optional-event" : ""}`}
                               style={{
-                                top: ((startMinutes - 300) / 60) * 76,
+                                top: (startMinutes / 60) * 76,
                                 height: Math.max(
                                   34,
                                   ((endMinutes - startMinutes) / 60) * 76 - 5,
@@ -708,7 +659,7 @@ export default function App() {
                               onClick={() => setDetail(activity.id)}
                               title={`${timeLabel(activity)} · ${tr(activity.title, lang)}`}
                             >
-                              <small>{timeLabel(activity)}</small>
+                              <small>{start}–{end}{continuation && ` · ${say("tiếp", "cont.")}`}</small>
                               <strong>{tr(activity.title, lang)}</strong>
                               {activity.optional && (
                                 <span>{say("Tùy chọn", "Optional")}</span>
@@ -721,18 +672,8 @@ export default function App() {
                 </div>
               </div>
             </div>
-            {state.returnMode === "night" && (
-              <p className="arrival-note">
-                <Bus size={16} />
-                {say(
-                  "Xe đêm tiếp tục qua ngày 21/12 · đến TP.HCM dự kiến 06:00.",
-                  "Night bus continues into 21 Dec · estimated HCMC arrival at 06:00.",
-                )}
-              </p>
-            )}
           </>
         )}
-        {renderReturnOptions()}
       </section>
     );
   }
@@ -811,7 +752,7 @@ export default function App() {
           onChange={importFile}
         />
       </header>
-      <section className="trip-banner" aria-label="Đà Lạt 17–20.12.2026">
+      <section className="trip-banner" aria-label="Đà Lạt 16–20.12.2026">
         <img
           src={landscape}
           alt={say(
@@ -826,22 +767,27 @@ export default function App() {
             ĐÀ LẠT, VIỆT NAM
           </span>
           <h1>
-            Đà Lạt <span>17–20.12.2026</span>
+            Đà Lạt <span>16–20.12.2026</span>
           </h1>
           <p>
             {say(
-              "Bốn ngày. Hai đứa. Một chiếc vali đầy niềm vui.",
-              "Four days. Two of us. A suitcase full of little joys.",
+              "Chạm vào bình yên. Ba ngày chậm rãi của hai đứa.",
+              "A little peace. Three slow days, just the two of us.",
             )}
           </p>
           <div className="banner-tags">
             <span>
               <CalendarDays size={14} />
-              {say("4 ngày · 3 đêm", "4 days · 3 nights")}
+              {say("3 ngày khám phá · 2 đêm lưu trú", "3 days exploring · 2 nights at stays")}
             </span>
             <a href={homestayUrl} target="_blank" rel="noreferrer">
               <BedDouble size={14} />
               Miền Sương Khói
+              <ExternalLink size={12} />
+            </a>
+            <a href={mapUrl("Thùy Dương Homestay Đà Lạt")} target="_blank" rel="noreferrer">
+              <BedDouble size={14} />
+              Thùy Dương
               <ExternalLink size={12} />
             </a>
           </div>
@@ -901,7 +847,7 @@ export default function App() {
             {say("Mục tiêu cho hai đứa", "Budget for two")}
           </span>
           <strong>
-            12.000.000<small>đ</small>
+            {money(budgetTarget, lang)}
           </strong>
         </div>
         <div className="summary-item">
@@ -926,11 +872,11 @@ export default function App() {
             <span
               style={{ left: `${Math.min(94, Math.max(3, progress * 100))}%` }}
             >
-              {progress < 0.2 ? <Plane size={20} /> : <Bus size={20} />}
+              <Bus size={20} />
             </span>
           </div>
           <small>
-            SGN <ArrowRight size={12} /> DLI <ArrowRight size={12} /> TP.HCM
+            TP.HCM <ArrowRight size={12} /> Đà Lạt <ArrowRight size={12} /> TP.HCM
           </small>
         </div>
       </section>
@@ -1011,7 +957,7 @@ export default function App() {
                           aria-pressed={selectedDay === day}
                           onClick={() => setSelectedDay(day)}
                         >
-                          <span className="route-number">0{index + 1}</span>
+                          <span className="route-number">{index === 0 ? <Moon size={16} /> : index === days.length - 1 ? <Cat size={16} /> : `0${day - 16}`}</span>
                           <span>
                             <small>
                               {weekday(day, lang)} · {day}/12
@@ -1049,7 +995,7 @@ export default function App() {
                     <div className="section-heading">
                       <div>
                         <span className="eyebrow">
-                          DAY 0{selectedDay - 16} / {selectedDay}.12.2026
+                          {selectedDay === 16 ? say("ĐÊM KHỞI HÀNH", "DEPARTURE NIGHT") : selectedDay === 20 ? say("VỀ NHÀ", "HOMEWARD") : `DAY 0${selectedDay - 16}`} / {selectedDay}.12.2026
                         </span>
                         <h2>{tr(dayTitles[selectedDay], lang)}</h2>
                       </div>
@@ -1110,7 +1056,6 @@ export default function App() {
                         ))}
                       </select>
                     </div>
-                    {selectedDay === 20 && renderReturnOptions()}
                     {view === "timeline" ? (
                       <div className="activity-list">
                         {visibleActivities.map(renderActivity)}
@@ -1241,11 +1186,11 @@ export default function App() {
                 <div className="budget-overview">
                   <div>
                     <span>
-                      {say("Dự toán giữa + dự phòng", "Midpoint + reserve")}
+                      {say("Dự toán gốc + dự phòng", "Itemized estimate + reserve")}
                     </span>
                     <strong>{money(totals.total, lang)}</strong>
                     <small>
-                      {say("Mỗi người", "Per person")} ·{" "}
+                      {say("Chia đều tham khảo", "Equal-split reference")} ·{" "}
                       {money(totals.total / 2, lang)}
                     </small>
                   </div>
@@ -1253,7 +1198,7 @@ export default function App() {
                     <span>{say("Thực chi đã ghi", "Recorded spending")}</span>
                     <strong>{money(totals.actual, lang)}</strong>
                     <small>
-                      {totals.recorded}/6{" "}
+                      {totals.recorded}/{budget.length}{" "}
                       {say("hạng mục đã nhập", "categories recorded")}
                     </small>
                   </div>
@@ -1295,19 +1240,19 @@ export default function App() {
                   </span>
                 </div>
                 <div
-                  className={`budget-warning ${totals.forecast > 12000000 ? "over" : "under"}`}
+                  className={`budget-warning ${totals.forecast > budgetTarget ? "over" : "under"}`}
                 >
                   <Wallet size={19} />
                   <div>
                     <strong>
-                      {totals.forecast > 12000000
+                      {totals.forecast > budgetTarget
                         ? say(
-                            `Dự báo vượt mục tiêu ${money(totals.forecast - 12000000, lang)}`,
-                            `Forecast is ${money(totals.forecast - 12000000, lang)} over budget`,
+                            `Dự báo vượt mục tiêu ${money(totals.forecast - budgetTarget, lang)}`,
+                            `Forecast is ${money(totals.forecast - budgetTarget, lang)} over budget`,
                           )
                         : say(
-                            `Còn ${money(12000000 - totals.forecast, lang)} trong mục tiêu`,
-                            `${money(12000000 - totals.forecast, lang)} below budget`,
+                            `Còn ${money(budgetTarget - totals.forecast, lang)} trong mục tiêu`,
+                            `${money(budgetTarget - totals.forecast, lang)} below budget`,
                           )}
                     </strong>
                     <span>
@@ -1386,7 +1331,7 @@ export default function App() {
                       <tr>
                         <th>{say("Tổng đã ghi", "Recorded total")}</th>
                         <td colSpan={2}>
-                          {totals.recorded}/6 {say("hạng mục", "categories")}
+                          {totals.recorded}/{budget.length} {say("hạng mục", "categories")}
                         </td>
                         <td>{money(totals.actual, lang)}</td>
                         <td>{money(totals.variance, lang)}</td>
@@ -1396,10 +1341,11 @@ export default function App() {
                 </div>
                 <p className="fineprint">
                   {say(
-                    "Ô trống = chưa ghi, số 0 = không chi. Chênh lệch chỉ tính các khoản đã nhập; dự toán không phải báo giá. Mọi khoản dành cho hai người.",
-                    "Blank = unrecorded, 0 = no spending. Variance compares recorded items only; estimates are not quotes. All amounts are for two.",
+                    "Ô trống = chưa ghi, số 0 = không chi. Chênh lệch chỉ tính các khoản đã nhập; dự toán không phải báo giá. Chia đều chỉ để tham khảo, file chưa phân bổ từng người.",
+                    "Blank = unrecorded, 0 = no spending. Variance compares recorded items only; estimates are not quotes. Equal splitting is a reference only; the workbook does not allocate costs per person.",
                   )}
                 </p>
+                <p className="fineprint"><CircleHelp size={14} /><span>{tr(budgetNote, lang)}</span></p>
                 <CatMeme
                   orange
                   small
@@ -1417,7 +1363,7 @@ export default function App() {
                 <div className="section-heading">
                   <div>
                     <span className="eyebrow">
-                      {say("TRƯỚC NGÀY 17.12", "BEFORE 17 DEC")}
+                      {say("TRƯỚC ĐÊM 16.12", "BEFORE THE NIGHT OF 16 DEC")}
                     </span>
                     <h2>
                       {say(

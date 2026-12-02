@@ -1,45 +1,56 @@
 import { describe, expect, it } from "vitest";
 import {
+  budget,
   budgetCsv,
+  budgetTarget,
   calculateBudget,
   countdown,
+  days,
+  dayTitles,
   getActivities,
+  getCalendarEvents,
   initialState,
   parseState,
   tripProgress,
 } from "./plan";
 
-describe("return itinerary", () => {
-  it("switches shuttle and bus, adding free time only for the night option", () => {
-    const afternoon = getActivities("afternoon");
-    const night = getActivities("night");
-    expect(afternoon.find((item) => item.id === "bus")).toMatchObject({
-      day: 20,
-      start: "15:30",
-      end: "22:30",
-      endDay: 20,
+describe("revised workbook itinerary", () => {
+  it("includes both overnight journeys without the old flight or return options", () => {
+    const activities = getActivities();
+    expect(activities.find((item) => item.id === "outbound-bus")).toMatchObject({
+      day: 16, start: "23:00", end: "08:00", endDay: 17,
     });
-    expect(night.find((item) => item.id === "bus")).toMatchObject({
-      day: 20,
-      start: "22:30",
-      end: "06:00",
-      endDay: 21,
+    expect(activities.find((item) => item.id === "bus")).toMatchObject({
+      day: 19, start: "21:00", end: "07:30", endDay: 20,
     });
-    expect(night.find((item) => item.id === "shuttle")?.start).toBe("21:30");
-    expect(afternoon.some((item) => item.id === "extra-coffee")).toBe(false);
-    expect(new Set(night.map((item) => item.id)).size).toBe(night.length);
+    expect(activities.find((item) => item.id === "homecoming")).toMatchObject({
+      day: 20, start: "07:30", end: "09:00",
+    });
+    expect(activities.some((item) => ["flight", "extra-coffee", "clouds", "tanung"].includes(item.id))).toBe(false);
+    expect(new Set(activities.map((item) => item.id)).size).toBe(activities.length);
+    expect(activities).toHaveLength(18);
+    expect(activities.every((item) => days.includes(item.day))).toBe(true);
+  });
+  it("moves Tuyền Lâm to day one and includes ZooDoo and the second homestay", () => {
+    expect(getActivities().find((item) => item.id === "lake")?.day).toBe(17);
+    expect(getActivities().find((item) => item.id === "zoodoo")).toMatchObject({ day: 18, start: "08:30", end: "13:00" });
+    expect(getActivities().find((item) => item.id === "stay-transfer")?.place).toContain("Thùy Dương");
   });
 });
 describe("budget", () => {
-  it("preserves source ranges and includes the selected reserve", () => {
+  it("uses the detailed workbook total rather than the inconsistent cover", () => {
     expect(calculateBudget(initialState)).toMatchObject({
-      min: 10990000,
-      max: 14190000,
-      planned: 12590000,
-      total: 13849000,
+      min: 5540000,
+      max: 5540000,
+      planned: 5540000,
+      total: 6094000,
       actual: 0,
       variance: 0,
     });
+    expect(getActivities().reduce((sum, item) => sum + (item.range?.[0] ?? 0), 0)).toBe(5540000);
+    expect(budget.find((item) => item.id === "stay")?.min).toBe(1200000);
+    expect(budget.find((item) => item.id === "zoodoo")?.min).toBe(500000);
+    expect(calculateBudget(initialState).total - budgetTarget).toBe(14000);
   });
   it("distinguishes unrecorded from zero and compares only recorded categories", () => {
     expect(
@@ -47,15 +58,33 @@ describe("budget", () => {
     ).toMatchObject({
       actual: 700000,
       recorded: 2,
-      variance: -3740000,
-      forecast: 8850000,
+      variance: -1640000,
+      forecast: 3900000,
     });
   });
   it("exports BOM CSV with empty unrecorded values", () => {
     const csv = budgetCsv(initialState);
     expect(csv.startsWith("\uFEFF")).toBe(true);
-    expect(csv).toContain('"2500000","2500000","2500000","",""');
-    expect(csv).toContain("13849000");
+    expect(csv).toContain('"640000","640000","640000","",""');
+    expect(csv).toContain("6094000");
+  });
+});
+describe("overnight calendar segments", () => {
+  it.each([
+    ["outbound-bus", 16, 17, "23:00", "08:00"],
+    ["bus", 19, 20, "21:00", "07:30"],
+  ] as const)("splits %s at midnight without changing its completion ID", (id, departure, arrival, start, end) => {
+    expect(getCalendarEvents(departure).find((event) => event.activity.id === id)).toMatchObject({ start, end: "24:00", continuation: false });
+    expect(getCalendarEvents(arrival).find((event) => event.activity.id === id)).toMatchObject({ start: "00:00", end, continuation: true });
+  });
+  it("keeps every segment positive and within its calendar day", () => {
+    for (const day of days) {
+      for (const event of getCalendarEvents(day)) {
+        expect(event.start < event.end).toBe(true);
+        expect(event.start >= "00:00" && event.end <= "24:00").toBe(true);
+      }
+    }
+    expect(getCalendarEvents(21)).toEqual([]);
   });
 });
 describe("local snapshots", () => {
@@ -64,12 +93,12 @@ describe("local snapshots", () => {
       ...initialState,
       actual: { food: 0 },
       checked: ["warm"],
-      returnMode: "night",
     };
     expect(parseState(JSON.stringify(state))).toEqual(state);
   });
   it.each([
-    { version: 2 },
+    { version: 1 },
+    { returnMode: "afternoon" },
     { checked: ["unknown"] },
     { done: ["bus", "bus"] },
     { actual: { food: -1 } },
@@ -83,10 +112,16 @@ describe("local snapshots", () => {
   });
 });
 describe("Vietnam-time trip clock", () => {
+  it("covers departure, three days in Đà Lạt and the morning return", () => {
+    expect(days).toEqual([16, 17, 18, 19, 20]);
+    expect(days.every((day) => dayTitles[day].length === 2)).toBe(true);
+  });
   it("clamps progress and countdown before departure and after return", () => {
-    expect(countdown(new Date("2026-12-16T06:30:00+07:00")).days).toBe(1);
+    expect(countdown(new Date("2026-12-15T19:30:00+07:00")).days).toBe(1);
     expect(countdown(new Date("2026-12-22T00:00:00+07:00")).days).toBe(0);
-    expect(tripProgress(new Date("2026-12-01"), "afternoon")).toBe(0);
-    expect(tripProgress(new Date("2026-12-22"), "night")).toBe(1);
+    expect(tripProgress(new Date("2026-12-01"))).toBe(0);
+    expect(tripProgress(new Date("2026-12-16T19:30:00+07:00"))).toBe(0);
+    expect(tripProgress(new Date("2026-12-20T09:00:00+07:00"))).toBe(1);
+    expect(tripProgress(new Date("2026-12-22"))).toBe(1);
   });
 });

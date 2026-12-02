@@ -9,16 +9,18 @@ export const money = (value: number, lang: Lang) =>
     currency: "VND",
     maximumFractionDigits: 0,
   }).format(value);
-export const tripStart = "2026-12-17T06:30:00+07:00";
+export const tripStart = "2026-12-16T19:30:00+07:00";
+export const tripEnd = "2026-12-20T09:00:00+07:00";
 export const homestayUrl =
   "https://miensuongkhoi.com/trang-chu/chi-nhanh-ngo-thi-sy";
-export const days = [17, 18, 19, 20] as const;
+export const days = [16, 17, 18, 19, 20] as const;
 export type TripDay = (typeof days)[number];
 export const dayTitles: Record<TripDay, Copy> = {
-  17: ["Chạm vào Đà Lạt", "Hello, Đà Lạt"],
-  18: ["Chậm một chút, gần nhau hơn", "Slow down, stay close"],
-  19: ["Một vòng qua những đồi xanh", "A little hill-side adventure"],
-  20: ["Mang một chút Đà Lạt về", "Take a little Đà Lạt home"],
+  16: ["Gửi mèo, lên chuyến xe đêm", "Cat care, then the overnight bus"],
+  17: ["Chạm vào bình yên", "A little peace in Đà Lạt"],
+  18: ["ZooDoo & một chiều giữa hàng thông", "ZooDoo & an afternoon among the pines"],
+  19: ["Chậm rãi trước lúc chia tay", "A slow goodbye"],
+  20: ["Về nhà, đón bé mèo", "Home, with the cat"],
 };
 export const categories = ["travel", "food", "explore", "rest"] as const;
 export type Category = (typeof categories)[number];
@@ -43,321 +45,289 @@ export type Activity = {
 };
 const activities: Activity[] = [
   {
-    id: "flight",
-    day: 17,
-    start: "06:30",
-    end: "08:15",
-    title: ["Bay lên thành phố sương", "Fly to the misty city"],
+    id: "pet-care",
+    day: 16,
+    start: "19:30",
+    end: "20:30",
+    title: ["Gửi bé mèo & kiểm tra hành lý", "Cat care & a final packing check"],
     description: [
-      "SGN → DLI, sau đó về chỗ ở gửi hành lý. Giờ bay, phí hành lý và xe sân bay cần xác nhận.",
-      "SGN → DLI, then leave luggage at the stay. Confirm flight times, baggage and airport transfer.",
+      "Gửi bé mèo từ tối 16 đến sáng 20/12, mang theo đồ dùng quen thuộc. File ghi 70.000đ × 3 = 210.000đ; cần xác nhận cách tính ngày và giờ đón.",
+      "Arrange cat care from the evening of 16 Dec until the morning of 20 Dec, with familiar supplies. The workbook lists 70,000 VND × 3 = 210,000 VND; confirm billing days and pickup time.",
     ],
-    place: "Sân bay Liên Khương",
+    place: "Nhà trẻ thú cưng TP.HCM",
+    category: "rest",
+    range: [210000, 210000],
+  },
+  {
+    id: "grab-outbound",
+    day: 16,
+    start: "21:45",
+    end: "22:15",
+    title: ["GrabCar ra bến Phương Trang", "GrabCar to the FUTA station"],
+    description: [
+      "Đi từ điểm hẹn tại TP.HCM đến bến Phương Trang, 210 Lê Hồng Phong, Q.5. Dự toán 50.000đ; đến sớm để kiểm tra vé và hành lý.",
+      "Travel from the HCMC meeting point to FUTA at 210 Lê Hồng Phong, District 5. Allow 50,000 VND and arrive early to check tickets and luggage.",
+    ],
+    place: "Phương Trang 210 Lê Hồng Phong TP.HCM",
     category: "travel",
-    range: [2400000, 2700000],
+    range: [50000, 50000],
+  },
+  {
+    id: "outbound-bus",
+    day: 16,
+    start: "23:00",
+    end: "08:00",
+    endDay: 17,
+    title: ["Xe đêm lên Đà Lạt", "Overnight bus to Đà Lạt"],
+    description: [
+      "Phương Trang, 2 vé × 320.000đ. Dự kiến đến Đà Lạt lúc 08:00 ngày 17/12; xác nhận giờ xe và loại giường. Mang áo khoác, bịt mắt và nút tai để ngủ trên xe.",
+      "FUTA, 2 tickets × 320,000 VND. Expected arrival at 08:00 on 17 Dec; confirm departure and sleeper type. Bring a jacket, eye mask and earplugs.",
+    ],
+    place: "Bến xe liên tỉnh Đà Lạt",
+    category: "travel",
+    range: [640000, 640000],
+  },
+  {
+    id: "arrival",
+    day: 17,
+    start: "08:00",
+    end: "08:45",
+    title: ["Gửi hành lý & nhận xe máy", "Leave luggage & collect the scooter"],
+    description: [
+      "Miền Sương Khói, 42 Ngô Thì Sỹ. Dòng này gồm 300.000đ tại homestay và 300.000đ thuê xe 3 ngày. Hỏi rõ khoản homestay buổi sáng có trùng tiền phòng phía dưới không; chưa tự trừ khỏi dự toán.",
+      "Miền Sương Khói, 42 Ngô Thì Sỹ. This row includes 300,000 VND at the stay and 300,000 VND for a three-day scooter rental. Confirm whether the morning stay charge duplicates the room charge below; both are retained in the estimate.",
+    ],
+    place: "Miền Sương Khói 42 Ngô Thì Sỹ Đà Lạt",
+    category: "travel",
+    range: [600000, 600000],
   },
   {
     id: "breakfast1",
     day: 17,
     start: "08:45",
-    end: "10:30",
-    title: ["Bánh căn nóng & cà phê sáng", "Warm bánh căn & morning coffee"],
+    end: "12:00",
+    title: ["Bánh ướt lòng gà & Thông Chill", "Chicken rice sheets & Thông Chill"],
     description: [
-      "Chọn một quán gần chỗ ở; bánh căn Nhà Chung là phương án dự kiến. Không cần vội.",
-      "Pick a place near the stay; Nhà Chung bánh căn is a tentative option. No rush.",
+      "Ăn sáng tại Hà Phương hoặc Liên, rồi cà phê/trà ở Thông Chill, ngắm rừng thông. Dự toán chung 200.000đ; ngồi yên một chút, không cần chạy nhiều điểm.",
+      "Breakfast at Hà Phương or Liên, then coffee or tea at Thông Chill overlooking the pines. Combined estimate: 200,000 VND. Take your time instead of hopping between stops.",
     ],
-    place: "Bánh căn Nhà Chung Đà Lạt",
+    place: "Thông Chill Đà Lạt",
     category: "food",
-  },
-  {
-    id: "lunch1",
-    day: 17,
-    start: "11:30",
-    end: "13:00",
-    title: ["Một bữa cơm niêu", "A clay-pot rice lunch"],
-    description: [
-      "Cơm niêu Như Ngọc hoặc quán thuận đường. Chọn một nơi, không chạy vòng.",
-      "Như Ngọc or somewhere along the way. One stop is plenty.",
-    ],
-    place: "Cơm niêu Như Ngọc Đà Lạt",
-    category: "food",
+    range: [200000, 200000],
   },
   {
     id: "checkin",
     day: 17,
-    start: "14:00",
-    end: "17:00",
-    title: ["Nhận phòng. Mèo cũng cần ngủ.", "Check in. Cats need naps, too."],
+    start: "12:00",
+    end: "15:30",
+    title: ["Ăn trưa, nhận phòng & ngủ bù", "Lunch, check in & catch up on sleep"],
     description: [
-      "Miền Sương Khói, chi nhánh Ngô Thì Sỹ. Nghỉ bù giấc, chụp vài tấm ảnh. Giờ nhận phòng và view cần hỏi trực tiếp.",
-      "Miền Sương Khói, Ngô Thì Sỹ branch. Nap and take a few pictures. Confirm check-in time and room views directly.",
+      "Ăn trưa nhẹ 200.000đ, phòng Miền Sương Khói dự kiến 300.000đ/đêm. Tổng dòng 500.000đ. Xác nhận giờ nhận phòng, rồi nghỉ sau chuyến xe đêm.",
+      "A light lunch for 200,000 VND and an estimated 300,000 VND room night at Miền Sương Khói. Row total: 500,000 VND. Confirm check-in time, then rest after the overnight bus.",
     ],
-    place: "Miền Sương Khói Ngô Thì Sỹ Đà Lạt",
+    place: "Miền Sương Khói 42 Ngô Thì Sỹ Đà Lạt",
     category: "rest",
+    range: [500000, 500000],
+  },
+  {
+    id: "lake",
+    day: 17,
+    start: "15:30",
+    end: "18:00",
+    title: ["Chiều chậm bên hồ Tuyền Lâm", "A slow afternoon at Tuyền Lâm Lake"],
+    description: [
+      "Đổ xăng dự kiến 50.000đ, chạy xe thư thả quanh hồ và ngắm hoàng hôn ở khu vực đập tràn. Dừng ở nơi an toàn; không cố chạy xe khi trời tối hoặc sương dày.",
+      "Allow 50,000 VND for fuel, ride slowly around the lake and watch sunset near the spillway. Stop safely and avoid riding in darkness or thick fog.",
+    ],
+    place: "Đập tràn hồ Tuyền Lâm Đà Lạt",
+    category: "explore",
+    range: [50000, 50000],
   },
   {
     id: "dinner1",
     day: 17,
     start: "18:30",
-    end: "21:00",
+    end: "21:30",
     title: ["Lẩu gà lá é & một vòng hồ", "Chicken hotpot & a lake stroll"],
     description: [
-      "Tao Ngộ hoặc lẩu bò Ba Toa. Nếu còn sức, đi dạo Hồ Xuân Hương và uống sữa đậu nóng.",
-      "Tao Ngộ or Ba Toa beef hotpot. If you feel like it, stroll around Xuân Hương Lake with warm soy milk.",
+      "Lẩu gà lá é Tao Ngộ, tản bộ Hồ Xuân Hương và uống sữa đậu nành ở chợ đêm. Dự toán 250.000đ. Về nghỉ sớm nếu cơ thể mệt.",
+      "Tao Ngộ chicken hotpot, a stroll by Xuân Hương Lake and soy milk at the night market. Estimate: 250,000 VND. Head back early if tired.",
     ],
     place: "Hồ Xuân Hương Đà Lạt",
     category: "food",
+    range: [250000, 250000],
   },
   {
-    id: "clouds",
+    id: "breakfast2",
     day: 18,
-    start: "05:15",
-    end: "07:30",
-    title: [
-      "Săn mây? Tùy độ tỉnh của mèo.",
-      "Cloud chasing? Only if the cat is awake.",
-    ],
+    start: "07:30",
+    end: "08:30",
+    title: ["Bánh căn nóng & trà ấm", "Warm bánh căn & hot tea"],
     description: [
-      "Cầu Đất là lựa chọn thêm, không bắt buộc. Bỏ qua nếu thiếu ngủ, mưa hoặc đường sương dày. Xác nhận điểm ngắm và cách đi an toàn.",
-      "Cầu Đất is optional. Skip if tired, rainy or fog makes roads unsafe. Confirm the viewpoint and safe transport.",
+      "Bánh căn Lệ hoặc Cô Thương, nhâm nhi trà ấm. Dự toán 150.000đ, bắt đầu buổi sáng không vội.",
+      "Bánh căn at Lệ or Cô Thương with warm tea. Estimate: 150,000 VND. Start the morning without rushing.",
     ],
-    place: "Đồi chè Cầu Đất Đà Lạt",
-    category: "explore",
-    optional: true,
+    place: "Bánh căn Lệ Đà Lạt",
+    category: "food",
+    range: [150000, 150000],
   },
   {
-    id: "coffee2",
+    id: "zoodoo",
     day: 18,
     start: "08:30",
-    end: "11:00",
-    title: [
-      "Ăn sáng rồi ngồi cà phê thật lâu",
-      "Breakfast, then a very long coffee",
-    ],
+    end: "13:00",
+    title: ["ZooDoo: một buổi gần thiên nhiên", "ZooDoo: a morning close to nature"],
     description: [
-      "Ăn gần chỗ ở rồi chọn một quán yên tĩnh. Túi Mơ To là phương án, không cần ghé nhiều quán.",
-      "Breakfast near the stay, then pick one quiet café. Túi Mơ To is an option; no café hopping needed.",
+      "Xe trung chuyển từ Quảng trường Lâm Viên. 2 vé × 150.000đ + xe 50.000đ/người/chiều, tổng 500.000đ cho hai người gồm xe hai chiều. Xác nhận giờ xe, suất tham quan và giá vé; không tự ý cho thú ăn.",
+      "Shuttle from Lâm Viên Square. 2 tickets × 150,000 VND plus 50,000 VND per person per shuttle direction: 500,000 VND for two, including round-trip transport. Confirm shuttle times, visit slots and fares; do not feed animals without permission.",
     ],
-    place: "Tiệm cà phê Túi Mơ To Đà Lạt",
-    category: "food",
-  },
-  {
-    id: "nap2",
-    day: 18,
-    start: "12:00",
-    end: "15:30",
-    title: [
-      "Ăn trưa & sạc lại hai cục pin",
-      "Lunch & recharge two little batteries",
-    ],
-    description: [
-      "Ăn trưa, về phòng nghỉ. Khoảng này để trống cho hai đứa.",
-      "Lunch, then back for a nap. This time belongs to the two of you.",
-    ],
-    place: "Miền Sương Khói Ngô Thì Sỹ Đà Lạt",
-    category: "rest",
-  },
-  {
-    id: "lake",
-    day: 18,
-    start: "16:00",
-    end: "18:00",
-    title: ["Chiều bên hồ Tuyền Lâm", "An afternoon at Tuyền Lâm Lake"],
-    description: [
-      "Đi dạo ven hồ. Thiền viện là lựa chọn nếu còn mở cửa; SUP chỉ khi thời tiết và đơn vị tổ chức phù hợp.",
-      "A lakeside walk. Visit the monastery if still open; SUP only with suitable weather and a safe operator.",
-    ],
-    place: "Hồ Tuyền Lâm Đà Lạt",
+    place: "ZooDoo Đà Lạt",
     category: "explore",
+    range: [500000, 500000],
+  },
+  {
+    id: "stay-transfer",
+    day: 18,
+    start: "13:00",
+    end: "16:30",
+    title: ["Chuyển sang Thùy Dương & nghỉ trưa", "Move to Thùy Dương & rest"],
+    description: [
+      "Trả phòng Miền Sương Khói, chuyển sang Thùy Dương. 350.000đ/đêm + phụ thu giữ phòng đến 23:00 ngày 19 dự đoán 250.000đ + ăn trưa 100.000đ = 700.000đ. Cần chốt giờ trả phòng cả hai nơi và phụ thu, không coi giữ phòng muộn là đã được đồng ý.",
+      "Check out of Miền Sương Khói and move to Thùy Dương. 350,000 VND/night + an estimated 250,000 VND to keep the room until 23:00 on 19 Dec + 100,000 VND lunch = 700,000 VND. Confirm both checkout times and the surcharge; late room use is not yet agreed.",
+    ],
+    place: "Thùy Dương Homestay Đà Lạt",
+    category: "rest",
+    range: [700000, 700000],
+  },
+  {
+    id: "villas",
+    day: 18,
+    start: "16:30",
+    end: "18:30",
+    title: ["Biệt thự cổ & hàng thông", "Old villas & a walk among the pines"],
+    description: [
+      "Đi bộ chậm trên cung Trần Hưng Đạo – Hùng Vương, ngắm biệt thự và hàng thông. Không có chi phí trong file; dừng nghỉ và chụp ảnh theo sức.",
+      "Walk slowly along Trần Hưng Đạo – Hùng Vương, admiring villas and pine trees. No cost is listed in the workbook; take breaks and photos as you feel like it.",
+    ],
+    place: "Trần Hưng Đạo Hùng Vương Đà Lạt",
+    category: "explore",
+    range: [0, 0],
   },
   {
     id: "bbq",
     day: 18,
     start: "19:00",
-    end: "21:00",
-    title: ["BBQ: nhiệm vụ của chiếc bụng", "BBQ: a mission for the tummy"],
+    end: "21:30",
+    title: ["BBQ ngoài trời & một bộ phim", "Outdoor BBQ & a quiet movie"],
     description: [
-      "Chọn một quán nướng thuận đường, hỏi giờ và đặt bàn nếu cần. Trời mưa thì ăn trong nhà.",
-      "Pick a convenient grill, confirm hours and reserve if needed. Eat indoors if it rains.",
+      "Dự toán BBQ 250.000đ, rồi về homestay xem phim nhẹ nhàng và nghỉ ngơi. Chưa chốt quán; trời mưa thì đổi sang chỗ ăn trong nhà.",
+      "Allow 250,000 VND for BBQ, then return to the stay for a light movie and rest. The restaurant is not yet selected; choose indoor dining if it rains.",
     ],
-    place: "Nướng Ngói Cu Đức Đà Lạt",
+    place: "Thùy Dương Homestay Đà Lạt",
     category: "food",
+    range: [250000, 250000],
   },
   {
-    id: "breakfast3",
+    id: "gifts",
     day: 19,
-    start: "08:00",
-    end: "09:00",
-    title: ["Một buổi sáng không báo thức", "A morning without an alarm"],
-    description: [
-      "Ăn sáng ở chỗ ở hoặc một quán gần đó.",
-      "Breakfast at the stay or a nearby place.",
-    ],
-    place: "Miền Sương Khói Ngô Thì Sỹ Đà Lạt",
-    category: "food",
-  },
-  {
-    id: "tanung",
-    day: 19,
-    start: "09:30",
+    start: "08:30",
     end: "12:00",
-    title: ["Tà Nung & những đồi xanh", "Tà Nung & green hills"],
+    title: ["Ngủ nướng, ăn sáng & mua quà", "Sleep in, breakfast & little gifts"],
     description: [
-      "Chọn Mê Linh Coffee Garden hoặc Cao Nguyên Hoa, không cần cả hai. Không chạy đèo khi mưa, sương dày hay chưa quen xe.",
-      "Choose Mê Linh Coffee Garden OR Cao Nguyên Hoa. Avoid riding passes in rain, thick fog or on an unfamiliar bike.",
+      "Ăn sáng muộn 150.000đ, dạo Chợ Đà Lạt và mua trà atiso, mứt, hồng treo gió với 200.000đ. Tổng 350.000đ; không cần mua đủ mọi món.",
+      "A late breakfast for 150,000 VND, then browse Đà Lạt Market with 200,000 VND for artichoke tea, preserves and dried persimmons. Total: 350,000 VND; no need to buy everything.",
     ],
-    place: "Mê Linh Coffee Garden Đà Lạt",
-    category: "explore",
+    place: "Chợ Đà Lạt",
+    category: "food",
+    range: [350000, 350000],
   },
   {
     id: "nap3",
     day: 19,
-    start: "13:00",
+    start: "12:00",
     end: "16:00",
-    title: ["Cơm lam, rồi về tổ mèo", "Bamboo rice, then back to the cat nest"],
+    title: ["Ăn trưa & nghỉ trong phòng", "Lunch & a proper room break"],
     description: [
-      "Ăn trưa trên đường về, nghỉ tại phòng. Có thể bỏ chuyến Tà Nung và ở gần trung tâm nếu thời tiết xấu.",
-      "Lunch on the way back, then rest. Skip Tà Nung and stay near the centre in bad weather.",
+      "Ăn trưa 150.000đ, nghỉ ngơi và tắm rửa tại Thùy Dương. Phụ thu giữ phòng đến 23:00 đã tính ở ngày 18, không cộng lần nữa; phải được homestay đồng ý trước.",
+      "Lunch for 150,000 VND, then rest and shower at Thùy Dương. The surcharge for room use until 23:00 is already included on 18 Dec and is not counted again; prior agreement is required.",
     ],
-    place: "Miền Sương Khói Ngô Thì Sỹ Đà Lạt",
+    place: "Thùy Dương Homestay Đà Lạt",
     category: "rest",
+    range: [150000, 150000],
   },
   {
-    id: "station",
+    id: "farewell",
     day: 19,
-    start: "16:30",
-    end: "17:30",
-    title: ["Một tấm ảnh ở ga cũ", "A photo at the old station"],
+    start: "16:00",
+    end: "20:30",
+    title: ["Một chiều chia tay bên hồ", "A farewell afternoon by the lake"],
     description: [
-      "Ga Đà Lạt là lựa chọn thêm; kiểm tra giờ mở cửa. Nếu mệt, đổi thành cà phê gần chỗ ở.",
-      "Đà Lạt Railway Station is optional; check opening hours. Swap for a nearby coffee if tired.",
-    ],
-    place: "Ga Đà Lạt",
-    category: "explore",
-    optional: true,
-  },
-  {
-    id: "square",
-    day: 19,
-    start: "18:30",
-    end: "21:00",
-    title: ["Ăn nhẹ & phố lên đèn", "A light dinner & city lights"],
-    description: [
-      "Nem nướng hoặc bánh tráng nướng, rồi Quảng trường Lâm Viên. Festival Hoa chưa xác nhận lịch: không coi là hoạt động đã chốt.",
-      "Grilled rolls or rice-paper pizza, then Lâm Viên Square. Flower Festival dates are unconfirmed: not a confirmed event.",
+      "Quảng trường Lâm Viên – Hồ Xuân Hương, chụp ảnh và ăn tối chia tay. Dự toán 250.000đ; giữ ấm khi nhiệt độ giảm.",
+      "Lâm Viên Square and Xuân Hương Lake, photos and a farewell dinner. Estimate: 250,000 VND; keep warm as the temperature drops.",
     ],
     place: "Quảng trường Lâm Viên Đà Lạt",
     category: "food",
+    range: [250000, 250000],
   },
   {
-    id: "breakfast4",
+    id: "bus",
+    day: 19,
+    start: "21:00",
+    end: "07:30",
+    endDay: 20,
+    title: ["Trả xe, trả phòng & xe đêm về", "Return the scooter, check out & bus home"],
+    description: [
+      "21:00–23:59: trả xe, trả phòng dự kiến 23:00, ra bến và lên Phương Trang (2 vé × 320.000đ). Dự kiến đến TP.HCM 07:30 ngày 20. File chưa chốt giờ xe lăn bánh; cần xác nhận để không xung đột với giờ trả phòng.",
+      "21:00–23:59: return the scooter, check out around 23:00, go to the station and board FUTA (2 tickets × 320,000 VND). Expected HCMC arrival at 07:30 on 20 Dec. The exact bus departure is unspecified; confirm it fits the checkout time.",
+    ],
+    place: "Bến xe Phương Trang Đà Lạt",
+    category: "travel",
+    range: [640000, 640000],
+  },
+  {
+    id: "homecoming",
     day: 20,
     start: "07:30",
-    end: "09:30",
-    title: [
-      "Cà phê chia tay, chưa muốn về",
-      "Goodbye coffee, not quite ready to leave",
-    ],
+    end: "09:00",
+    title: ["GrabCar về nhà & đón bé mèo", "GrabCar home & pick up the cat"],
     description: [
-      "Ngủ thêm một chút, ăn sáng và tận hưởng buổi cuối cùng.",
-      "Sleep a little longer, have breakfast and enjoy the last morning.",
+      "Đến bến Phương Trang Q.5, GrabCar về và đón bé mèo. Dự toán xe 50.000đ; xác nhận giờ mở cửa nhà trẻ thú cưng và dành buổi còn lại để nghỉ.",
+      "Arrive at FUTA in District 5, take GrabCar home and collect the cat. Allow 50,000 VND for the ride; confirm pet-care opening hours and rest for the remainder of the day.",
     ],
-    place: "Miền Sương Khói Ngô Thì Sỹ Đà Lạt",
-    category: "food",
-  },
-  {
-    id: "checkout",
-    day: 20,
-    start: "10:00",
-    end: "11:30",
-    title: ["Trả phòng & gửi hành lý", "Check out & store luggage"],
-    description: [
-      "Giờ trả phòng dự kiến trước 12:00. Hỏi chỗ giữ hành lý và điểm đón xe trung chuyển.",
-      "Tentative checkout before noon. Confirm luggage storage and shuttle pickup.",
-    ],
-    place: "Miền Sương Khói Ngô Thì Sỹ Đà Lạt",
+    place: "Phương Trang Lê Hồng Phong TP.HCM",
     category: "travel",
-  },
-  {
-    id: "gifts",
-    day: 20,
-    start: "12:00",
-    end: "14:00",
-    title: [
-      "Mua quà cho người, đồ ăn cho mèo",
-      "Gifts for humans, snacks for the cat",
-    ],
-    description: [
-      "Ăn trưa, mua hồng treo gió, trà atiso hoặc cà phê. Dâu tươi cần tính thời gian bảo quản.",
-      "Lunch, then dried persimmons, artichoke tea or coffee. Consider storage time for fresh strawberries.",
-    ],
-    place: "Chợ Đà Lạt",
-    category: "food",
+    range: [50000, 50000],
   },
 ];
 
-export function getActivities(returnMode: "afternoon" | "night"): Activity[] {
-  const night = returnMode === "night";
-  return [
-    ...activities,
-    ...(night
-      ? [
-          {
-            id: "extra-coffee",
-            day: 20 as const,
-            start: "15:00",
-            end: "20:30",
-            title: [
-              "Thêm một chiều thuộc về hai đứa",
-              "One more afternoon for the two of you",
-            ] as Copy,
-            description: [
-              "Cà phê, ăn tối nhẹ. Hỏi nơi giữ hành lý sau trả phòng; xe đêm về sáng thứ Hai.",
-              "Coffee and a light dinner. Confirm luggage storage after checkout; the night bus arrives Monday morning.",
-            ] as Copy,
-            place: "Trung tâm Đà Lạt",
-            category: "rest" as const,
-          },
-        ]
-      : []),
-    {
-      id: "shuttle",
-      day: 20,
-      start: night ? "21:30" : "14:30",
-      end: night ? "22:00" : "15:00",
-      title: ["Trung chuyển ra bến xe", "Shuttle to the bus station"],
-      description: [
-        "FUTA cần xác nhận phạm vi đón chi nhánh Ngô Thì Sỹ, điểm hẹn và thời gian. Chưa coi trung chuyển tận nơi là được đảm bảo.",
-        "Confirm whether FUTA serves the Ngô Thì Sỹ branch, pickup point and time. Door-to-door pickup is not guaranteed.",
-      ],
-      place: "Bến xe liên tỉnh Đà Lạt",
-      category: "travel",
-    },
-    {
-      id: "bus",
-      day: 20,
-      start: night ? "22:30" : "15:30",
-      end: night ? "06:00" : "22:30",
-      endDay: night ? 21 : 20,
-      title: ["Phương Trang về TP.HCM", "FUTA bus back to HCMC"],
-      description: [
-        "Giờ chạy, bến đến, giá vé và thời gian di chuyển cần xác nhận trực tiếp với FUTA. Phương án đang chọn chưa phải vé đã đặt.",
-        "Confirm departure, arrival station, fare and travel time directly with FUTA. This selection is not a booking.",
-      ],
-      place: "FUTA Đà Lạt",
-      category: "travel",
-      range: [580000, 720000],
-    },
-  ];
+export function getActivities(): Activity[] {
+  return activities;
+}
+
+export function getCalendarEvents(day: number) {
+  return activities
+    .filter((activity) =>
+      activity.day === day ||
+      (activity.endDay !== undefined && day > activity.day && day <= activity.endDay),
+    )
+    .map((activity) => ({
+      activity,
+      start: day > activity.day ? "00:00" : activity.start,
+      end: activity.endDay !== undefined && day < activity.endDay ? "24:00" : activity.end,
+      continuation: day > activity.day,
+    }));
 }
 
 export const budgetIds = [
-  "flight",
+  "outbound-bus",
   "bus",
   "stay",
   "transport",
+  "transfers",
   "food",
+  "zoodoo",
   "gifts",
+  "pet-care",
 ] as const;
 export type BudgetId = (typeof budgetIds)[number];
 export const budget: {
@@ -368,88 +338,138 @@ export const budget: {
   max: number;
 }[] = [
   {
-    id: "flight",
-    name: ["Vé máy bay", "Outbound flights"],
+    id: "outbound-bus",
+    name: ["Xe đêm lên Đà Lạt", "Outbound overnight bus"],
     detail: [
-      "2 vé · thuế phí dự kiến · 7 kg xách tay",
-      "2 tickets · estimated taxes · 7 kg cabin bags",
+      "Đêm 16/12 · 2 vé × 320.000đ",
+      "Night of 16 Dec · 2 tickets × 320,000 VND",
     ],
-    min: 2500000,
-    max: 2500000,
+    min: 640000,
+    max: 640000,
   },
   {
     id: "bus",
-    name: ["Xe Phương Trang", "FUTA return bus"],
-    detail: ["2 vé · cần xác nhận loại xe", "2 tickets · confirm vehicle type"],
+    name: ["Xe đêm về TP.HCM", "Return overnight bus"],
+    detail: ["Đêm 19/12 · 2 vé × 320.000đ", "Night of 19 Dec · 2 tickets × 320,000 VND"],
     min: 640000,
     max: 640000,
   },
   {
     id: "stay",
-    name: ["Miền Sương Khói", "Miền Sương Khói stay"],
-    detail: ["3 đêm · chi nhánh Ngô Thì Sỹ", "3 nights · Ngô Thì Sỹ branch"],
-    min: 2700000,
-    max: 4200000,
+    name: ["Hai homestay & phụ thu", "Two homestays & surcharge"],
+    detail: [
+      "300k lúc đến + 300k đêm 17 + 350k đêm 18 + 250k giữ phòng muộn · cần kiểm tra khoản 300k lúc đến",
+      "300k on arrival + 300k for 17 Dec + 350k for 18 Dec + 250k late checkout · confirm the arrival charge",
+    ],
+    min: 1200000,
+    max: 1200000,
   },
   {
     id: "transport",
-    name: ["Đi lại tại Đà Lạt", "Local transport"],
-    detail: ["Sân bay + thuê xe + xăng", "Airport transfer + rental + fuel"],
-    min: 950000,
-    max: 950000,
+    name: ["Xe máy & xăng", "Scooter & fuel"],
+    detail: ["3 ngày × 100.000đ + 50.000đ xăng", "3 days × 100,000 VND + 50,000 VND fuel"],
+    min: 350000,
+    max: 350000,
+  },
+  {
+    id: "transfers",
+    name: ["GrabCar hai lượt", "Two GrabCar rides"],
+    detail: ["Đi và về tại TP.HCM · 50.000đ/lượt", "HCMC departure and return · 50,000 VND each"],
+    min: 100000,
+    max: 100000,
   },
   {
     id: "food",
     name: ["Ăn uống & cà phê", "Food & coffee"],
-    detail: ["4 ngày · cho hai người", "4 days · for two"],
-    min: 3200000,
-    max: 4400000,
+    detail: ["17–19/12 · cộng các bữa ăn và cà phê trong file", "17–19 Dec · meals and coffee itemized in the workbook"],
+    min: 1700000,
+    max: 1700000,
+  },
+  {
+    id: "zoodoo",
+    name: ["ZooDoo & trung chuyển", "ZooDoo & shuttle"],
+    detail: ["2 vé × 150k + 2 người × 2 chiều × 50k", "2 tickets × 150k + 2 people × 2 directions × 50k"],
+    min: 500000,
+    max: 500000,
   },
   {
     id: "gifts",
-    name: ["Tham quan & quà", "Admission & gifts"],
-    detail: ["Vé vào cổng và đặc sản", "Admission and local treats"],
-    min: 1000000,
-    max: 1500000,
+    name: ["Quà Đà Lạt", "Đà Lạt gifts"],
+    detail: ["Trà atiso, mứt & hồng treo gió", "Artichoke tea, preserves & dried persimmons"],
+    min: 200000,
+    max: 200000,
+  },
+  {
+    id: "pet-care",
+    name: ["Nhà trẻ cho bé mèo", "Cat care"],
+    detail: ["70.000đ × 3 · xác nhận cách tính ngày 16–20/12", "70,000 VND × 3 · confirm billing for 16–20 Dec"],
+    min: 210000,
+    max: 210000,
   },
 ];
+export const budgetNote: Copy = [
+  "Bảng chi tiết cộng được 5.540.000đ, khác bìa file ghi 6.080.000đ. Giữ nguyên các khoản đã nhập; chưa tự chia theo người hay trừ khoản có thể trùng. Giá phòng, phụ thu giữ phòng đến 23:00, nhà trẻ mèo, vé và giờ xe đều cần xác nhận. Dự phòng bên dưới là khoản thêm, không nằm trong tổng gốc.",
+  "The detailed rows total 5,540,000 VND; the workbook cover says 6,080,000 VND. Entered amounts are retained without per-person allocation or removing possible duplicates. Confirm room rates, the 23:00 checkout surcharge, cat-care billing, tickets and bus times. The reserve below is extra, not part of the source total.",
+];
+export const budgetTarget = 6080000;
 export const services = [
   {
-    id: "flight",
-    name: "Vietjet Air",
+    id: "outbound-bus",
+    name: "FUTA / Phương Trang · TP.HCM → Đà Lạt",
     detail: [
-      "17/12 · SGN → DLI · chuyến sáng dự kiến",
-      "17 Dec · SGN → DLI · tentative morning flight",
+      "16/12 · 23:00 → 08:00 ngày 17 · 2 vé dự kiến",
+      "16 Dec · 23:00 → 08:00 on 17 Dec · 2 tentative tickets",
     ] as Copy,
-    url: "https://www.vietjetair.com/",
+    url: "https://futabus.vn/",
   },
   {
     id: "stay",
     name: "Miền Sương Khói",
     detail: [
-      "17–20/12 · 3 đêm · chi nhánh Ngô Thì Sỹ",
-      "17–20 Dec · 3 nights · Ngô Thì Sỹ branch",
+      "Đêm 17/12 · 42 Ngô Thì Sỹ · hỏi khoản 300k lúc đến và giờ trả phòng 18/12",
+      "Night of 17 Dec · 42 Ngô Thì Sỹ · confirm the 300k arrival charge and 18 Dec checkout",
     ] as Copy,
     url: homestayUrl,
   },
   {
-    id: "bus",
-    name: "FUTA / Phương Trang",
+    id: "stay-thuy-duong",
+    name: "Thùy Dương Homestay",
     detail: [
-      "20/12 · Đà Lạt → TP.HCM · bến đến cần xác nhận",
-      "20 Dec · Đà Lạt → HCMC · confirm arrival station",
+      "Đêm 18/12 · 350k + dự đoán 250k giữ phòng đến 23:00 ngày 19 · xác nhận đúng cơ sở",
+      "Night of 18 Dec · 350k + estimated 250k for room use until 23:00 on 19 Dec · confirm the property",
+    ] as Copy,
+    url: "https://www.google.com/maps/search/?api=1&query=Th%C3%B9y%20D%C6%B0%C6%A1ng%20Homestay%20%C4%90%C3%A0%20L%E1%BA%A1t",
+  },
+  {
+    id: "zoodoo",
+    name: "ZooDoo",
+    detail: ["18/12 · vé + xe hai chiều từ Quảng trường Lâm Viên", "18 Dec · admission + round-trip shuttle from Lâm Viên Square"] as Copy,
+    url: "https://www.google.com/maps/search/?api=1&query=ZooDoo%20Da%20Lat",
+  },
+  {
+    id: "bus",
+    name: "FUTA / Phương Trang · Đà Lạt → TP.HCM",
+    detail: [
+      "Đêm 19/12 → sáng 20/12 · chốt giờ xe phù hợp trả phòng 23:00",
+      "Night of 19 Dec → morning of 20 Dec · confirm departure fits 23:00 checkout",
     ] as Copy,
     url: "https://futabus.vn/",
+  },
+  {
+    id: "pet-care",
+    name: "Nhà trẻ thú cưng / Cat care",
+    detail: ["Tối 16 → sáng 20/12 · chốt cách tính ngày và giờ đón", "Evening of 16 → morning of 20 Dec · confirm billing and pickup hours"] as Copy,
+    url: "https://www.google.com/maps/search/?api=1&query=pet%20boarding%20Ho%20Chi%20Minh%20City",
   },
 ] as const;
 export const checklist = [
   {
-    id: "book-flight",
+    id: "book-outbound-bus",
     group: "booking",
     due: 7,
     title: [
-      "Chốt vé bay, thuế phí và hành lý",
-      "Confirm flight, total fare and baggage",
+      "Chốt 2 vé Phương Trang đêm 16/12, giờ xe & bến đón",
+      "Confirm 2 FUTA tickets for 16 Dec, departure & pickup station",
     ] as Copy,
   },
   {
@@ -457,17 +477,35 @@ export const checklist = [
     group: "booking",
     due: 7,
     title: [
-      "Hỏi giá phòng, view & gửi hành lý sớm",
-      "Confirm room rate, view & early luggage storage",
+      "Chốt Miền Sương Khói, khoản 300k lúc đến & giờ trả phòng",
+      "Confirm Miền Sương Khói, the 300k arrival charge & checkout",
     ] as Copy,
+  },
+  {
+    id: "book-thuy-duong",
+    group: "booking",
+    due: 7,
+    title: ["Chốt Thùy Dương & phụ thu giữ phòng đến 23:00 ngày 19", "Confirm Thùy Dương & the surcharge for room use until 23:00 on 19 Dec"] as Copy,
+  },
+  {
+    id: "book-zoodoo",
+    group: "booking",
+    due: 10,
+    title: ["Đặt ZooDoo & xe trung chuyển hai chiều", "Book ZooDoo & the round-trip shuttle"] as Copy,
+  },
+  {
+    id: "book-pet-care",
+    group: "booking",
+    due: 10,
+    title: ["Chốt nhà trẻ mèo, cách tính ngày & giờ đón sáng 20", "Confirm cat care, billing days & morning pickup on 20 Dec"] as Copy,
   },
   {
     id: "book-bus",
     group: "booking",
     due: 10,
     title: [
-      "Chốt xe về, bến đến & phạm vi trung chuyển",
-      "Confirm return bus, arrival station & shuttle coverage",
+      "Chốt xe đêm 19/12, giờ trả phòng 23:00 & bến đến Q.5",
+      "Confirm the 19 Dec night bus, 23:00 checkout & District 5 arrival",
     ] as Copy,
   },
   {
@@ -502,8 +540,8 @@ export const checklist = [
     group: "packing",
     due: 16,
     title: [
-      "Sạc, pin dự phòng đúng quy định bay",
-      "Charger & airline-compliant power bank",
+      "Sạc, pin dự phòng, bịt mắt & nút tai cho xe đêm",
+      "Charger, power bank, eye mask & earplugs for the overnight bus",
     ] as Copy,
   },
   {
@@ -529,13 +567,13 @@ export const checklist = [
     group: "before",
     due: 16,
     title: [
-      "Xác nhận giờ bay, nhận phòng & điểm đón",
-      "Reconfirm flight, check-in & pickup points",
+      "Xác nhận GrabCar, giờ xe, nhận phòng & điểm đón",
+      "Reconfirm GrabCar, bus times, check-in & pickup points",
     ] as Copy,
   },
 ] as const;
 
-const knownActivityIds = getActivities("night").map((item) => item.id);
+const knownActivityIds = getActivities().map((item) => item.id);
 const knownCheckIds = checklist.map((item) => item.id);
 const validIds = (allowed: readonly string[]) =>
   z
@@ -544,7 +582,7 @@ const validIds = (allowed: readonly string[]) =>
     .refine((value) => new Set(value).size === value.length);
 export const stateSchema = z
   .object({
-    version: z.literal(1),
+    version: z.literal(2),
     done: validIds(knownActivityIds),
     checked: validIds(knownCheckIds),
     booked: validIds(services.map((item) => item.id)),
@@ -559,7 +597,6 @@ export const stateSchema = z
       )
       .strict(),
     reserve: z.number().finite().min(0).max(30),
-    returnMode: z.enum(["afternoon", "night"]),
     lang: z.enum(["vi", "en"]),
     theme: z.enum(["light", "dark"]),
   })
@@ -568,17 +605,16 @@ export type PlannerState = Omit<z.infer<typeof stateSchema>, "actual"> & {
   actual: Partial<Record<BudgetId, number>>;
 };
 export const initialState: PlannerState = {
-  version: 1,
+  version: 2,
   done: [],
   checked: [],
   booked: [],
   actual: {},
   reserve: 10,
-  returnMode: "afternoon",
   lang: "vi",
   theme: "light",
 };
-export const storageKey = "dalat-december-2026-v1";
+export const storageKey = "dalat-december-2026-v2";
 export function parseState(raw: string): PlannerState {
   return stateSchema.parse(JSON.parse(raw)) as PlannerState;
 }
@@ -673,13 +709,9 @@ export function budgetCsv(state: PlannerState): string {
       .join("\r\n")
   );
 }
-export function tripProgress(now: Date, mode: PlannerState["returnMode"]) {
+export function tripProgress(now: Date) {
   const start = new Date(tripStart).getTime();
-  const end = new Date(
-    mode === "night"
-      ? "2026-12-21T06:00:00+07:00"
-      : "2026-12-20T22:30:00+07:00",
-  ).getTime();
+  const end = new Date(tripEnd).getTime();
   return Math.max(0, Math.min(1, (now.getTime() - start) / (end - start)));
 }
 export function countdown(now: Date) {
